@@ -77,7 +77,7 @@ pub enum Error {
     UrlParse(#[from] url::ParseError),
 
     /// Octocrab (GitHub) error
-    #[error("GitHub client error: {0}")]
+    #[error("GitHub client error: {0:#}")]
     Octocrab(#[from] octocrab::Error),
 
     /// Platform API error (generic)
@@ -108,3 +108,16 @@ pub enum Error {
 
 /// Result type alias for jj-ryu operations
 pub type Result<T> = std::result::Result<T, Error>;
+
+impl Error {
+    /// Format error with full source chain for better debugging
+    pub fn display_with_source(&self) -> String {
+        let mut msg = self.to_string();
+        let mut source = std::error::Error::source(self);
+        while let Some(err) = source {
+            msg.push_str(&format!("\nCaused by: {}", err));
+            source = std::error::Error::source(err);
+        }
+        msg
+    }
+}

@@ -100,7 +100,7 @@ pub const STACK_COMMENT_THIS_PR: &str = "👈";
 pub fn execute_push(workspace: &mut JjWorkspace, bookmark: &Bookmark, remote: &str) -> StepOutcome {
     match workspace.git_push(&bookmark.name, remote) {
         Ok(()) => StepOutcome::Success(None),
-        Err(e) => StepOutcome::FatalError(format!("Failed to push {}: {e}", bookmark.name)),
+        Err(e) => StepOutcome::FatalError(format!("Failed to push {}: {}", bookmark.name, e.display_with_source())),
     }
 }
 
@@ -115,8 +115,8 @@ pub async fn execute_update_base(
     {
         Ok(updated_pr) => StepOutcome::Success(Some((update.bookmark.name.clone(), updated_pr))),
         Err(e) => StepOutcome::FatalError(format!(
-            "Failed to update PR base for {}: {e}",
-            update.bookmark.name
+            "Failed to update PR base for {}: {}",
+            update.bookmark.name, e.display_with_source()
         )),
     }
 }
@@ -144,7 +144,7 @@ pub async fn execute_create_pr(platform: &dyn PlatformService, create: &PrToCrea
 pub async fn execute_publish_pr(platform: &dyn PlatformService, pr: &PullRequest) -> StepOutcome {
     match platform.publish_pr(pr.number).await {
         Ok(updated_pr) => StepOutcome::Success(Some((pr.head_ref.clone(), updated_pr))),
-        Err(e) => StepOutcome::SoftError(format!("Failed to publish PR #{}: {e}", pr.number)),
+        Err(e) => StepOutcome::SoftError(format!("Failed to publish PR #{}: {}", pr.number, e.display_with_source())),
     }
 }
 
